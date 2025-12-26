@@ -16,17 +16,16 @@ import java.io.File;
 import java.util.LinkedList;
 import model.ItemModel;
 import javax.swing.table.DefaultTableModel;
-
+import controller.itemController;
+import controller.CartController;
 
 /**
  *
  * @author anwes
  */
 public class view extends javax.swing.JFrame {
-    LinkedList<ItemModel> itemList = new LinkedList<>();
-    LinkedList<ItemModel> deleteHistory = new LinkedList<>();
-
-
+    private itemController controller = new itemController();
+    private CartController cartController = new CartController();
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(view.class.getName());
 
     /**
@@ -35,142 +34,81 @@ public class view extends javax.swing.JFrame {
     public view() {
         initComponents();
         ImageIcon selectedImage; 
-        prepareInitialItems();
         loadItemTable();
         
         
         jTableItems.getSelectionModel().addListSelectionListener(e -> {
-    int row = jTableItems.getSelectedRow();
-    if (row >= 0) {
-        ItemModel item = itemList.get(row);
-        jTextField2.setText(item.getName());
-        jTextField4.setText(item.getPrice());
-        jTextField5.setText(item.getType());
-        jTextField6.setText(item.getArtist());
-    }
-});
+            int row = jTableItems.getSelectedRow();
+            if (row >= 0) {
+                ItemModel item = controller.getSelectedItem(row);
+                jTextField2.setText(item.getName());
+                jTextField4.setText(item.getPrice());
+                jTextField5.setText(item.getType());
+                jTextField6.setText(item.getArtist());
+            }
+           });   
+  }
+    
+        public void loadItemTable() {
+            DefaultTableModel model = controller.loadItemTable();
+            jTableItems.setModel(model);
+        }
+        public void loadHistoryTable() {
+            DefaultTableModel model = controller.loadHistoryTable();
+            jTableHistory.setModel(model);
+        }
+        private void addItem() {
+            try{
+                String name = jTextField2.getText().trim();
+                String price = jTextField6.getText().trim();  
+                String type = jTextField4.getText().trim();   
+                String artist = jTextField5.getText().trim(); 
+                String imagePath = jTextField8.getText().trim();
+                 if (name.isEmpty() || price.isEmpty() || type.isEmpty() || artist.isEmpty()) {
+                   JOptionPane.showMessageDialog(this, "Fill all fields");  
+                 }
+                 Double.parseDouble(price);
+                    if (controller.addItem(imagePath, name, price, type, artist)) {
+                        loadItemTable();
+                        clearFields();
+                        JOptionPane.showMessageDialog(this, "Item added successfully");
+                    }
+                    } catch (NumberFormatException e) {
+                        JOptionPane.showMessageDialog(this, "Price must be a number");
+                    }
+            }
+            
+
+           
+        private void deleteItem() {
+            String deleteName = jTextField9.getText().trim();  
+            String deleteType = jTextField7.getText().trim(); 
+
+            ItemModel deletedItem = controller.deleteItem(deleteName, deleteType);
+
+            if (deletedItem != null) {
+                loadItemTable();
+                loadHistoryTable();
+                jTextField7.setText("");  
+                jTextField9.setText("");  
+                JOptionPane.showMessageDialog(this, "Item deleted");
+            } else {
+                JOptionPane.showMessageDialog(this, "Item not found with that name and type");
+            }
+        }
+        private void refreshCartTable() {
+            jTable2.setModel(cartController.getCartTableModel());
+        }
+
 
         
-    }
-    
-    public void loadItemTable() {
-
-    DefaultTableModel model =
-       (DefaultTableModel) jTableItems.getModel();
-        model.setRowCount(0);
-    for (ItemModel i : itemList) {
-        ImageIcon icon = null;
-        if (i.getImagePath() != null && !i.getImagePath().isEmpty()) {
-            ImageIcon raw = new ImageIcon(i.getImagePath());
-            Image img = raw.getImage().getScaledInstance(60, 60, Image.SCALE_SMOOTH);
-            icon = new ImageIcon(img);
+        private void clearFields() {
+            jTextField2.setText("");
+            jTextField4.setText("");
+            jTextField5.setText("");
+            jTextField6.setText("");
+            jTextField8.setText("");
         }
-        model.addRow(new Object[]{
-            icon,
-            i.getName(),
-            i.getPrice(),
-            i.getType(),
-            i.getArtist()
-        });
-    }
-}
-
-public void prepareInitialItems() {
-    itemList.add(new ItemModel("Images/taylor-merch-1.png", "The Eras Tour Hoodie - Beige", "75", "merch", "taylor swift"));
-    itemList.add(new ItemModel("Images/taylor-merch-2.png", "Speak Now Tote bag", "35", "merch", "taylor swift"));
-    itemList.add(new ItemModel("Images/taylor-merch-3.png", "The Eras Tour Sweatshirt", "75", "merch", "taylor swift"));
-
-    itemList.add(new ItemModel("Images/ts1.png", "Taylor Swift Album", "50", "music", "taylor swift"));
-
-    
-    itemList.add(new ItemModel("Images/harry-merch-1.png", "Love On Tour - Hoodie", "75", "merch", "harry styles"));
-    itemList.add(new ItemModel("Images/harry-merch-2.png", "Fine line - tshirt", "60", "merch", "harry styles"));
-    itemList.add(new ItemModel("Images/harry-merch-3.png", "Love On Tour - tshirt", "65", "merch", "harry styles"));
-
-    itemList.add(new ItemModel("Images/loveontour.png", "Love On Tour Ticket", "200", "tour", "harry styles"));
-
-    itemList.add(new ItemModel("Images/hs1.png", "Harry Styles Album", "50", "music", "harry styles"));
-
-    itemList.add(new ItemModel("Images/olivia-merch-1.png", "Olivia Rodrigo - jacket", "75", "merch", "olivia rodrigo"));
-    itemList.add(new ItemModel("Images/olivia-merch-2.png", "Olivia Rodrigo - sweatshirt", "65", "merch", "olivia rodrigo"));
-    itemList.add(new ItemModel("Images/olivia-merch-3.png", "Olivia Rodrigo - tshirt", "55", "merch", "olivia rodrigo"));
-
-    itemList.add(new ItemModel("Images/or1.png", "Olivia Rodrigo Album", "50", "music", "olivia rodrigo"));
-
-}
-private void addItem() {
-    String name = jTextField2.getText().trim();
-    String price = jTextField6.getText().trim();
-    String type = jTextField4.getText().trim();
-    String artist = jTextField5.getText().trim();
-    String imagePath = jTextField8.getText().trim();
-    if (name.isEmpty() || price.isEmpty() || type.isEmpty() || artist.isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Fill all fields");
-        return;
-    }
-    ItemModel item = new ItemModel(imagePath, name, price, type, artist);
-    itemList.add(item);
-    loadItemTable();
-    clearFields();
-    JOptionPane.showMessageDialog(this, "Item added successfully");
-}
-
-private void deleteItem() {
-    String deleteName = jTextField9.getText().trim();  
-    String deleteType = jTextField7.getText().trim(); 
-
-    if (deleteName.isEmpty() || deleteType.isEmpty()) {
-        JOptionPane.showMessageDialog(this, "Enter both name and type to delete");
-        return;
-    }
-
-    ItemModel found = null;
-    for (ItemModel item : itemList) {
-        if (item.getName().equalsIgnoreCase(deleteName) && item.getType().equalsIgnoreCase(deleteType)) {
-            found = item;
-            break;
-        }
-    }
-
-    if (found != null) {
-        itemList.remove(found);  
-        deleteHistory.addLast(found);  
-        loadItemTable();
-        loadHistoryTable();
-        jTextField7.setText("");  
-        jTextField9.setText("");  
-        JOptionPane.showMessageDialog(this, "Item deleted");
-    } else {
-        JOptionPane.showMessageDialog(this, "Item not found with that name and type");
-    }
-}
-
-private void updateItem() {
-    int row = jTableItems.getSelectedRow();
-
-    if (row == -1) {
-        JOptionPane.showMessageDialog(this, "Select an item to update");
-        return;
-    }
-
-    ItemModel item = itemList.get(row);
-
-    item.setName(jTextField2.getText());
-    item.setPrice(jTextField4.getText());
-    item.setType(jTextField5.getText());
-    item.setArtist(jTextField6.getText());
-
-    loadItemTable();
-    JOptionPane.showMessageDialog(this, "Item updated");
-}
-
-private void clearFields() {
-    jTextField2.setText("");
-    jTextField4.setText("");
-    jTextField5.setText("");
-    jTextField6.setText("");
-    jTextField8.setText("");
-}
 
  
 
@@ -292,6 +230,10 @@ private void clearFields() {
         jLabel36 = new javax.swing.JLabel();
         jButton9 = new javax.swing.JButton();
         jPanel12 = new javax.swing.JPanel();
+        jPanel26 = new javax.swing.JPanel();
+        jScrollPane7 = new javax.swing.JScrollPane();
+        jTable2 = new javax.swing.JTable();
+        jButton19 = new javax.swing.JButton();
         adminLogin = new javax.swing.JPanel();
         jPanel4 = new javax.swing.JPanel();
         jPanel6 = new javax.swing.JPanel();
@@ -353,7 +295,6 @@ private void clearFields() {
         jPanel2.setPreferredSize(new java.awt.Dimension(443, 406));
 
         jPanel5.setBackground(new java.awt.Color(245, 245, 245));
-        jPanel5.setBorder(javax.swing.BorderFactory.createEtchedBorder(new java.awt.Color(204, 204, 204), new java.awt.Color(204, 204, 204)));
 
         ImageIcon icon1 = new ImageIcon("Images/concert.jpg");
         Image img1 = icon1.getImage();
@@ -417,10 +358,10 @@ private void clearFields() {
                 .addGap(44, 44, 44)
                 .addComponent(jLabel4, javax.swing.GroupLayout.PREFERRED_SIZE, 33, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
-                .addComponent(jTextField1, javax.swing.GroupLayout.DEFAULT_SIZE, 58, Short.MAX_VALUE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, 54, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(12, 12, 12)
                 .addComponent(jPasswordField2, javax.swing.GroupLayout.PREFERRED_SIZE, 55, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addGap(18, 18, 18)
                 .addComponent(jButton1)
                 .addGap(93, 93, 93))
             .addGroup(jPanel5Layout.createSequentialGroup()
@@ -461,7 +402,7 @@ private void clearFields() {
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addComponent(jPanel5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 16, Short.MAX_VALUE))
+                        .addGap(0, 20, Short.MAX_VALUE))
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addComponent(jLabel5, javax.swing.GroupLayout.PREFERRED_SIZE, 53, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -477,13 +418,13 @@ private void clearFields() {
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addContainerGap()
                         .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, 66, Short.MAX_VALUE)
-                            .addComponent(jLabel5, javax.swing.GroupLayout.DEFAULT_SIZE, 66, Short.MAX_VALUE))
+                            .addComponent(jLabel1, javax.swing.GroupLayout.DEFAULT_SIZE, 68, Short.MAX_VALUE)
+                            .addComponent(jLabel5, javax.swing.GroupLayout.DEFAULT_SIZE, 68, Short.MAX_VALUE))
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED))
                     .addGroup(jPanel2Layout.createSequentialGroup()
                         .addGap(20, 20, 20)
                         .addComponent(jLabel6)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 29, Short.MAX_VALUE)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 31, Short.MAX_VALUE)))
                 .addComponent(jPanel5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGap(58, 58, 58))
         );
@@ -500,7 +441,7 @@ private void clearFields() {
             userSignupLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(userSignupLayout.createSequentialGroup()
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, 489, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 146, Short.MAX_VALUE))
+                .addGap(0, 175, Short.MAX_VALUE))
         );
 
         jPanel1.add(userSignup, "card3");
@@ -620,6 +561,11 @@ private void clearFields() {
         jButton4.setBackground(new java.awt.Color(115, 147, 179));
         jButton4.setForeground(new java.awt.Color(255, 255, 255));
         jButton4.setText("Add to Cart");
+        jButton4.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton4ActionPerformed(evt);
+            }
+        });
 
         javax.swing.GroupLayout jPanel16Layout = new javax.swing.GroupLayout(jPanel16);
         jPanel16.setLayout(jPanel16Layout);
@@ -843,7 +789,7 @@ private void clearFields() {
 
         jButton16.setBackground(new java.awt.Color(115, 147, 179));
         jButton16.setForeground(new java.awt.Color(255, 255, 255));
-        jButton16.setText("jButton16");
+        jButton16.setText("Add to Cart");
 
         javax.swing.GroupLayout jPanel21Layout = new javax.swing.GroupLayout(jPanel21);
         jPanel21.setLayout(jPanel21Layout);
@@ -852,31 +798,32 @@ private void clearFields() {
             .addGroup(jPanel21Layout.createSequentialGroup()
                 .addContainerGap()
                 .addGroup(jPanel21Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel50, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                    .addGroup(jPanel21Layout.createSequentialGroup()
+                        .addComponent(jLabel50, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                        .addContainerGap())
                     .addGroup(jPanel21Layout.createSequentialGroup()
                         .addComponent(jLabel56, javax.swing.GroupLayout.PREFERRED_SIZE, 43, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(0, 0, Short.MAX_VALUE))
-                    .addGroup(jPanel21Layout.createSequentialGroup()
-                        .addComponent(jLabel55, javax.swing.GroupLayout.DEFAULT_SIZE, 138, Short.MAX_VALUE)
-                        .addGap(42, 42, 42)))
-                .addContainerGap())
-            .addGroup(jPanel21Layout.createSequentialGroup()
-                .addGap(46, 46, 46)
-                .addComponent(jButton16, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel21Layout.createSequentialGroup()
+                        .addGroup(jPanel21Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addGroup(jPanel21Layout.createSequentialGroup()
+                                .addGap(0, 0, Short.MAX_VALUE)
+                                .addComponent(jButton16, javax.swing.GroupLayout.PREFERRED_SIZE, 98, javax.swing.GroupLayout.PREFERRED_SIZE))
+                            .addComponent(jLabel55, javax.swing.GroupLayout.DEFAULT_SIZE, 138, Short.MAX_VALUE))
+                        .addGap(48, 48, 48))))
         );
         jPanel21Layout.setVerticalGroup(
             jPanel21Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel21Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jLabel50, javax.swing.GroupLayout.PREFERRED_SIZE, 200, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addComponent(jLabel50, javax.swing.GroupLayout.PREFERRED_SIZE, 202, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel55)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel56)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jButton16)
-                .addContainerGap(19, Short.MAX_VALUE))
+                .addContainerGap(32, Short.MAX_VALUE))
         );
 
         jPanel20.setBackground(new java.awt.Color(240, 242, 244));
@@ -938,21 +885,22 @@ private void clearFields() {
             .addGroup(jPanel35Layout.createSequentialGroup()
                 .addGap(36, 36, 36)
                 .addComponent(jPanel19, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 431, Short.MAX_VALUE)
+                .addGap(45, 45, 45)
                 .addComponent(jPanel20, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(36, 36, 36)
+                .addGap(33, 33, 33)
                 .addComponent(jPanel21, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(35, 35, 35))
+                .addContainerGap(424, Short.MAX_VALUE))
         );
         jPanel35Layout.setVerticalGroup(
             jPanel35Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel35Layout.createSequentialGroup()
                 .addGap(24, 24, 24)
-                .addGroup(jPanel35Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jPanel19, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jPanel20, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jPanel21, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addContainerGap(187, Short.MAX_VALUE))
+                .addGroup(jPanel35Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jPanel21, javax.swing.GroupLayout.PREFERRED_SIZE, 313, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(jPanel35Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                        .addComponent(jPanel19, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(jPanel20, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                .addContainerGap(172, Short.MAX_VALUE))
         );
 
         jScrollPane3.setViewportView(jPanel35);
@@ -1132,11 +1080,11 @@ private void clearFields() {
             .addGroup(jPanel27Layout.createSequentialGroup()
                 .addGap(36, 36, 36)
                 .addComponent(jPanel13, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 429, Short.MAX_VALUE)
+                .addGap(45, 45, 45)
                 .addComponent(jPanel14, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(37, 37, 37)
+                .addGap(42, 42, 42)
                 .addComponent(jPanel15, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(36, 36, 36))
+                .addContainerGap(426, Short.MAX_VALUE))
         );
         jPanel27Layout.setVerticalGroup(
             jPanel27Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -1146,7 +1094,7 @@ private void clearFields() {
                     .addComponent(jPanel14, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jPanel15, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(jPanel13, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(0, 184, Short.MAX_VALUE))
+                .addGap(0, 174, Short.MAX_VALUE))
         );
 
         jScrollPane4.setViewportView(jPanel27);
@@ -1503,17 +1451,52 @@ private void clearFields() {
         jTabbedPane1.addTab("Music", jPanel11);
 
         jPanel12.setBackground(new java.awt.Color(240, 242, 244));
+        jPanel12.setLayout(new javax.swing.BoxLayout(jPanel12, javax.swing.BoxLayout.LINE_AXIS));
 
-        javax.swing.GroupLayout jPanel12Layout = new javax.swing.GroupLayout(jPanel12);
-        jPanel12.setLayout(jPanel12Layout);
-        jPanel12Layout.setHorizontalGroup(
-            jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 689, Short.MAX_VALUE)
+        jTable2.setModel(new javax.swing.table.DefaultTableModel(
+            new Object [][] {
+                {null, null},
+                {null, null},
+                {null, null},
+                {null, null}
+            },
+            new String [] {
+                "Item Name", "Item Price"
+            }
+        ));
+        jScrollPane7.setViewportView(jTable2);
+
+        jButton19.setBackground(new java.awt.Color(115, 147, 179));
+        jButton19.setForeground(new java.awt.Color(255, 255, 255));
+        jButton19.setText("Delete cart");
+        jButton19.addActionListener(new java.awt.event.ActionListener() {
+            public void actionPerformed(java.awt.event.ActionEvent evt) {
+                jButton19ActionPerformed(evt);
+            }
+        });
+
+        javax.swing.GroupLayout jPanel26Layout = new javax.swing.GroupLayout(jPanel26);
+        jPanel26.setLayout(jPanel26Layout);
+        jPanel26Layout.setHorizontalGroup(
+            jPanel26Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel26Layout.createSequentialGroup()
+                .addContainerGap()
+                .addGroup(jPanel26Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                    .addComponent(jScrollPane7, javax.swing.GroupLayout.DEFAULT_SIZE, 683, Short.MAX_VALUE)
+                    .addGroup(jPanel26Layout.createSequentialGroup()
+                        .addGap(0, 0, Short.MAX_VALUE)
+                        .addComponent(jButton19, javax.swing.GroupLayout.PREFERRED_SIZE, 109, javax.swing.GroupLayout.PREFERRED_SIZE))))
         );
-        jPanel12Layout.setVerticalGroup(
-            jPanel12Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 511, Short.MAX_VALUE)
+        jPanel26Layout.setVerticalGroup(
+            jPanel26Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel26Layout.createSequentialGroup()
+                .addComponent(jScrollPane7, javax.swing.GroupLayout.PREFERRED_SIZE, 419, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(jButton19)
+                .addGap(0, 57, Short.MAX_VALUE))
         );
+
+        jPanel12.add(jPanel26);
 
         jTabbedPane1.addTab("Cart", jPanel12);
 
@@ -1528,7 +1511,9 @@ private void clearFields() {
         );
         jPanel8Layout.setVerticalGroup(
             jPanel8Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addComponent(jTabbedPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 546, javax.swing.GroupLayout.PREFERRED_SIZE)
+            .addGroup(jPanel8Layout.createSequentialGroup()
+                .addComponent(jTabbedPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 546, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(29, 29, 29))
         );
 
         javax.swing.GroupLayout userDashboardLayout = new javax.swing.GroupLayout(userDashboard);
@@ -1564,7 +1549,6 @@ private void clearFields() {
         jPanel4.setBackground(new java.awt.Color(240, 240, 240));
 
         jPanel6.setBackground(new java.awt.Color(245, 245, 245));
-        jPanel6.setBorder(javax.swing.BorderFactory.createEtchedBorder(new java.awt.Color(204, 204, 204), new java.awt.Color(204, 204, 204)));
 
         jButton2.setBackground(new java.awt.Color(231, 231, 231));
         jButton2.setForeground(new java.awt.Color(115, 147, 179));
@@ -1606,26 +1590,26 @@ private void clearFields() {
         jPanel6.setLayout(jPanel6Layout);
         jPanel6Layout.setHorizontalGroup(
             jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(jPanel6Layout.createSequentialGroup()
+                .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                    .addComponent(jPasswordField1, javax.swing.GroupLayout.PREFERRED_SIZE, 183, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(jPanel6Layout.createSequentialGroup()
+                            .addGap(162, 162, 162)
+                            .addComponent(jButton2))
+                        .addGroup(jPanel6Layout.createSequentialGroup()
+                            .addGap(108, 108, 108)
+                            .addComponent(jTextField3, javax.swing.GroupLayout.PREFERRED_SIZE, 183, javax.swing.GroupLayout.PREFERRED_SIZE))))
+                .addContainerGap(102, Short.MAX_VALUE))
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel6Layout.createSequentialGroup()
-                .addContainerGap(129, Short.MAX_VALUE)
+                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel6Layout.createSequentialGroup()
                         .addComponent(jLabel8, javax.swing.GroupLayout.PREFERRED_SIZE, 136, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(128, 128, 128))
                     .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel6Layout.createSequentialGroup()
                         .addComponent(jButton3, javax.swing.GroupLayout.PREFERRED_SIZE, 135, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(129, 129, 129))))
-            .addGroup(jPanel6Layout.createSequentialGroup()
-                .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel6Layout.createSequentialGroup()
-                        .addGap(162, 162, 162)
-                        .addComponent(jButton2))
-                    .addGroup(jPanel6Layout.createSequentialGroup()
-                        .addGap(108, 108, 108)
-                        .addGroup(jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                            .addComponent(jTextField3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                            .addComponent(jPasswordField1, javax.swing.GroupLayout.DEFAULT_SIZE, 183, Short.MAX_VALUE))))
-                .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addGap(126, 126, 126))))
         );
         jPanel6Layout.setVerticalGroup(
             jPanel6Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -1688,13 +1672,13 @@ private void clearFields() {
             adminLoginLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(adminLoginLayout.createSequentialGroup()
                 .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 399, Short.MAX_VALUE))
+                .addGap(0, 403, Short.MAX_VALUE))
         );
         adminLoginLayout.setVerticalGroup(
             adminLoginLayout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(adminLoginLayout.createSequentialGroup()
                 .addComponent(jPanel4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 232, Short.MAX_VALUE))
+                .addGap(0, 265, Short.MAX_VALUE))
         );
 
         jPanel1.add(adminLogin, "card5");
@@ -1800,7 +1784,7 @@ private void clearFields() {
         jPanel31Layout.setVerticalGroup(
             jPanel31Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel31Layout.createSequentialGroup()
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 540, Short.MAX_VALUE)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.DEFAULT_SIZE, 569, Short.MAX_VALUE)
                 .addContainerGap())
         );
 
@@ -2020,7 +2004,7 @@ private void clearFields() {
                     .addComponent(jButton22))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addComponent(jPanel34, javax.swing.GroupLayout.PREFERRED_SIZE, 293, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addContainerGap(213, Short.MAX_VALUE))
+                .addContainerGap(242, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout jPanel32Layout = new javax.swing.GroupLayout(jPanel32);
@@ -2058,7 +2042,7 @@ private void clearFields() {
             jPanel33Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel33Layout.createSequentialGroup()
                 .addContainerGap()
-                .addComponent(jScrollPane5, javax.swing.GroupLayout.DEFAULT_SIZE, 540, Short.MAX_VALUE))
+                .addComponent(jScrollPane5, javax.swing.GroupLayout.DEFAULT_SIZE, 569, Short.MAX_VALUE))
         );
 
         jTabbedPane2.addTab("History", jPanel33);
@@ -2112,25 +2096,49 @@ private void clearFields() {
     }// </editor-fold>//GEN-END:initComponents
 
     private void jButton1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton1ActionPerformed
-    if (jTextField1.getText().contains("@")){
-    userSignup.setVisible(false);
-    userDashboard.setVisible(true);
+    String username = jTextField1.getText().trim();
+    String password = new String(jPasswordField2.getPassword()).trim();
+
+    if (username.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Enter username");
     }
-    else{
+    else if (username.contains("@")) {
+        userSignup.setVisible(false);
+        userDashboard.setVisible(true);
+    }
+    else if (password.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Enter password");
+    }
+    else {
         JOptionPane.showMessageDialog(this, "INVALID INPUT!! Please enter valid username");
     }
     }//GEN-LAST:event_jButton1ActionPerformed
 
     private void jButton2ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton2ActionPerformed
-     String username = jTextField3.getText();
-     String password = new String(jPasswordField1.getPassword());
-     if (username.equals("taylornation@admin.com") && password.equals("taylorswift13") || username.equals("harrystyles@admin.com") && password.equals("harrystyles1") && username.equals("oliviarodrigo@admin.com") && password.equals("oliviarodrigo20")){
-     adminLogin.setVisible(false);
-     adminDashboard.setVisible(true);
-     }
-     else{
-         JOptionPane.showMessageDialog(this,"WRONG CREDENTIALS!! If not an admin? Try signing up!");
-     }
+     String username = jTextField3.getText().trim();
+    String password = new String(jPasswordField1.getPassword()).trim();
+
+    if (username.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Enter username");
+        return;
+    }
+
+    if (password.isEmpty()) {
+        JOptionPane.showMessageDialog(this, "Enter password");
+        return;
+    }
+
+    if (
+        (username.equals("taylornation@admin.com") && password.equals("taylorswift13")) ||
+        (username.equals("harrystyles@admin.com") && password.equals("harrystyles1")) ||
+        (username.equals("oliviarodrigo@admin.com") && password.equals("oliviarodrigo20"))
+    ) {
+        adminLogin.setVisible(false);
+        adminDashboard.setVisible(true);
+    } 
+    else {
+        JOptionPane.showMessageDialog(this, "WRONG CREDENTIALS!! If not an admin? Try signing up!");
+    }
     }//GEN-LAST:event_jButton2ActionPerformed
 
     private void jLabel5MouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_jLabel5MouseClicked
@@ -2261,14 +2269,16 @@ private void clearFields() {
         // TODO add your handling code here:
     }//GEN-LAST:event_jTextField8ActionPerformed
 
-    public void loadHistoryTable() {
-    DefaultTableModel model = (DefaultTableModel) jTableHistory.getModel();
-    model.setRowCount(0);
-    for (int i = deleteHistory.size() - 1; i >= 0; i--) {
-        ItemModel item = deleteHistory.get(i);
-        model.addRow(new Object[]{item.getName(), item.getPrice(), item.getType(), item.getArtist(), "Deleted"});
-    }
-}
+    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+        ItemModel item = new ItemModel("Eras Tour Hoodie","$75");
+        cartController.addToCart(item);
+        refreshCartTable();
+    }//GEN-LAST:event_jButton4ActionPerformed
+
+    private void jButton19ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton19ActionPerformed
+        cartController.clearCart();
+        refreshCartTable();
+    }//GEN-LAST:event_jButton19ActionPerformed
 
     /**
      * @param args the command line arguments
@@ -2319,6 +2329,7 @@ private void clearFields() {
     private javax.swing.JButton jButton16;
     private javax.swing.JButton jButton17;
     private javax.swing.JButton jButton18;
+    private javax.swing.JButton jButton19;
     private javax.swing.JButton jButton2;
     private javax.swing.JButton jButton20;
     private javax.swing.JButton jButton21;
@@ -2416,6 +2427,7 @@ private void clearFields() {
     private javax.swing.JPanel jPanel23;
     private javax.swing.JPanel jPanel24;
     private javax.swing.JPanel jPanel25;
+    private javax.swing.JPanel jPanel26;
     private javax.swing.JPanel jPanel27;
     private javax.swing.JPanel jPanel28;
     private javax.swing.JPanel jPanel29;
@@ -2439,8 +2451,10 @@ private void clearFields() {
     private javax.swing.JScrollPane jScrollPane3;
     private javax.swing.JScrollPane jScrollPane4;
     private javax.swing.JScrollPane jScrollPane5;
+    private javax.swing.JScrollPane jScrollPane7;
     private javax.swing.JTabbedPane jTabbedPane1;
     private javax.swing.JTabbedPane jTabbedPane2;
+    private javax.swing.JTable jTable2;
     private javax.swing.JTable jTableHistory;
     private javax.swing.JTable jTableItems;
     private javax.swing.JTextField jTextField1;

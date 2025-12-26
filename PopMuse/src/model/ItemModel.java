@@ -29,7 +29,7 @@ public class ItemModel {
         return name; 
     }
     public String getImagePath() {
-    return imagePath;
+        return imagePath;
     }
     public String getPrice() {
         return price;
@@ -62,4 +62,9 @@ public class ItemModel {
         this.artist = artist;
     }
 
+    public ItemModel(String name, String price) {
+        this.name = name;
+        this.price = price;
+    }
+    
 }

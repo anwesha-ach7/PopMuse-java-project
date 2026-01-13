@@ -615,10 +615,10 @@
                                               <Component id="jLabel70" min="-2" max="-2" attributes="0"/>
                                               <EmptySpace max="-2" attributes="0"/>
                                               <Component id="jLabel71" min="-2" max="-2" attributes="0"/>
-                                              <EmptySpace pref="143" max="32767" attributes="0"/>
                                           </Group>
                                           <Component id="jLabel68" min="-2" pref="286" max="-2" attributes="0"/>
                                       </Group>
+                                      <EmptySpace pref="58" max="32767" attributes="0"/>
                                   </Group>
                               </Group>
                             </DimensionLayout>
@@ -678,7 +678,7 @@
                                 <Property name="foreground" type="java.awt.Color" editor="org.netbeans.beaninfo.editors.ColorEditor">
                                   <Color blue="66" green="66" red="66" type="rgb"/>
                                 </Property>
-                                <Property name="text" type="java.lang.String" value="merch, albums and tour tickets \ud83c\udfb6" containsInvalidXMLChars="true"/>
+                                <Property name="text" type="java.lang.String" value="merch, albums and tour tickets "/>
                               </Properties>
                             </Component>
                             <Component class="javax.swing.JLabel" name="jLabel73">

@@ -654,7 +654,7 @@ public class view extends javax.swing.JFrame {
 
         jLabel71.setFont(new java.awt.Font("Microsoft YaHei UI Light", 0, 16)); // NOI18N
         jLabel71.setForeground(new java.awt.Color(102, 102, 102));
-        jLabel71.setText("merch, albums and tour tickets 🎶");
+        jLabel71.setText("merch, albums and tour tickets ");
 
         ImageIcon icon77 = new ImageIcon("Images/arrow.png");
         Image img77 = icon77.getImage();
@@ -722,9 +722,9 @@ public class view extends javax.swing.JFrame {
                         .addGap(5, 5, 5)
                         .addComponent(jLabel70)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(jLabel71)
-                        .addContainerGap(143, Short.MAX_VALUE))
-                    .addComponent(jLabel68, javax.swing.GroupLayout.PREFERRED_SIZE, 286, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(jLabel71))
+                    .addComponent(jLabel68, javax.swing.GroupLayout.PREFERRED_SIZE, 286, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addContainerGap(58, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout jPanel31Layout = new javax.swing.GroupLayout(jPanel31);

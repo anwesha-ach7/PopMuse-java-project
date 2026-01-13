@@ -10,19 +10,29 @@ package model;
  */
 public class CartModel {
   private ItemModel item;
-    private int price;
+  private double price;
+  private int quantity;
 
-    public CartModel(ItemModel item, int price) {
+public CartModel(ItemModel item, double price) {
         this.item = item;
         this.price = price;
-    }
+        this.quantity = 1;
+}
 
-    public ItemModel getItem() {
+public ItemModel getItem() {
         return item;
     }
-
-    public int getPrice() {
+public double getPrice() {
         return price;
     }
+public int getQuantity() {
+        return quantity;
+    }
+public void increaseQuantity() {
+        quantity++;
+    }
 
+    public double getTotalPrice() {
+        return price * quantity;
+    }
 }

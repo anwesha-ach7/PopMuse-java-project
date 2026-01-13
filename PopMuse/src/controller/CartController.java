@@ -3,37 +3,89 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
 package controller;
-import java.util.ArrayList;
-import java.util.LinkedList;
+
 import javax.swing.table.DefaultTableModel;
 import model.CartModel;
 import model.ItemModel;
+
 /**
  *
  * @author anwes
  */
 public class CartController {
-    private ArrayList<ItemModel> cartList = new ArrayList<>();
-    
-    
-    public void addToCart(ItemModel item) {
-        cartList.add(item);
-    }
-    public void clearCart() {
-        cartList.clear();
-    }
-public DefaultTableModel getCartTableModel() {
-        DefaultTableModel model = new DefaultTableModel(
-            new String[]{"Item Name", "Price"}, 0
-        );
 
-        for (ItemModel item : cartList) {
-            model.addRow(new Object[]{
-                item.getName(),
-                item.getPrice()
-            });
+    private CartModel[] queue;
+    private int front;
+    private int rear;
+    private int size;
+    
+    public CartController() {
+        queue = new CartModel[50]; //capacity
+        front = 0;
+        rear = -1;
+        size = 0;
+    }
+
+    // ENQUEUE (Add to Cart)
+    public void enqueue(ItemModel item) {
+        //if item already exists: increase quantity
+        for (int i = front; i <= rear; i++) {
+            if (queue[i] != null &&
+                queue[i].getItem().getName().equals(item.getName())) {
+                queue[i].increaseQuantity();
+                return;
+            }
         }
 
+        // Add new item
+        if (rear < queue.length - 1) {
+            rear++;
+            queue[rear] = new CartModel(
+                item,
+                Double.parseDouble(item.getPrice().replace("$", ""))
+            );
+            size++;
+        }
+    }
+
+    // DEQUEUE
+    public void dequeue() {
+        if (size == 0) return;
+
+        queue[front] = null;
+        front++;
+        size--;
+    }
+
+    // Send data to JTable
+    public DefaultTableModel getCartTableModel() {
+
+        String[] cols = {"Item", "Price", "Quantity", "Total"};
+        DefaultTableModel model = new DefaultTableModel(cols, 0);
+
+        for (int i = front; i <= rear; i++) {
+            if (queue[i] != null) {
+                model.addRow(new Object[]{
+                    queue[i].getItem().getName(),
+                    queue[i].getPrice(),
+                    queue[i].getQuantity(),
+                    queue[i].getTotalPrice()
+                });
+            }
+        }
         return model;
     }
+    // Removing items in cart (using index)
+    public void removeItem(int index) {
+    if (index < 0 || index >= size){
+        return;
+    }
+    // Shifting everything after index to the left
+    for (int i = front + index; i < rear; i++) {
+        queue[i] = queue[i + 1];
+    }
+    queue[rear] = null;
+    rear--;
+    size--;
+}
 }

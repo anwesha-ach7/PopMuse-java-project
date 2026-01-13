@@ -7,6 +7,7 @@ import java.util.LinkedList;
 import model.ItemModel;
 import javax.swing.table.DefaultTableModel;
 import java.awt.Image;
+import java.util.ArrayList;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 /**
@@ -43,7 +44,7 @@ public class itemController {
 
 }
     public boolean addItem(String imagePath, String name, String price, String type, String artist) {
-         if (name.isEmpty() || price.isEmpty() || type.isEmpty() || artist.isEmpty()) {
+         if (name.isEmpty() || price.isEmpty() || type.isEmpty() || artist.isEmpty()|| imagePath.isEmpty()) {
             return false;
         }
         ItemModel item = new ItemModel(imagePath, name, price, type, artist);
@@ -51,39 +52,31 @@ public class itemController {
         return true;
     }
 
-    public ItemModel deleteItem(String deleteName, String deleteType){
-        if (deleteName.isEmpty() || deleteType.isEmpty()) {
-            return null;
-        }
-
-        ItemModel found = null;
-        for (ItemModel item : itemList) {
-            if (item.getName().equalsIgnoreCase(deleteName) && item.getType().equalsIgnoreCase(deleteType)) {
-                found = item;
-                break;
-            }
-        }
-
-        if (found != null) {
-            itemList.remove(found);
-            deleteHistory.addLast(found);
-            return found;
-        }
+    public ItemModel deleteItemByIndex(int index) {
+    if (index < 0 || index >= itemList.size()) {
         return null;
     }
+    ItemModel removedItem = itemList.remove(index);
+    deleteHistory.addLast(removedItem); 
+    return removedItem;
+}
 
-    public boolean updateItem(int index, String name, String price, String type, String artist) {
+    
+    public boolean updateItem(int index,String imagePath, String name, String price, String type, String artist) {
         if (index < 0 || index >= itemList.size()) {
             return false;
         }
         
         ItemModel item = itemList.get(index);
+        item.setImagePath(imagePath);
         item.setName(name);
         item.setPrice(price);
         item.setType(type);
         item.setArtist(artist);
         return true;
     }
+    
+    
     
     //To Load the table data
     public DefaultTableModel loadItemTable() {
@@ -111,28 +104,45 @@ public class itemController {
     }
     
  // To Load the history table
-    public DefaultTableModel loadHistoryTable() {
-        DefaultTableModel model = new DefaultTableModel(
-            new Object[][] {},
-            new String[] {"Item Name", "Item Price", "Item type", "Artist", "Status"}
-        );
-        for (ItemModel i : deleteHistory) {
-            ImageIcon icon = null;
-            if (i.getImagePath() != null && !i.getImagePath().isEmpty()) {
-                ImageIcon raw = new ImageIcon(i.getImagePath());
-                Image img = raw.getImage().getScaledInstance(60, 60, Image.SCALE_SMOOTH);
-                icon = new ImageIcon(img);
-            }
-            model.addRow(new Object[]{
-                icon,
-                i.getName(),
-                i.getPrice(),
-                i.getType(),
-                i.getArtist()
-            });
-        }
-        return model;
+   public DefaultTableModel loadHistoryTableStack() {
+    DefaultTableModel model = new DefaultTableModel(
+        new Object[][] {},
+        new String[] {"Item Name", "Item Price", "Item type", "Artist", "Status"}
+    );
+
+    // Simple stack using an array
+    int n = deleteHistory.size();
+    ItemModel[] stack = new ItemModel[n];
+    int top = -1;
+
+    // Push all items into stack
+    for (int i = 0; i < n; i++) {
+        stack[++top] = deleteHistory.get(i);
     }
+
+    // Pop items from stack and add to table
+    while (top >= 0) {
+        ItemModel i = stack[top--];
+
+        ImageIcon icon = null;
+        if (i.getImagePath() != null && !i.getImagePath().isEmpty()) {
+            ImageIcon raw = new ImageIcon(i.getImagePath());
+            Image img = raw.getImage().getScaledInstance(60, 60, Image.SCALE_SMOOTH);
+            icon = new ImageIcon(img);
+        }
+
+        model.addRow(new Object[]{
+            icon,
+            i.getName(),
+            i.getPrice(),
+            i.getType(),
+            i.getArtist()
+        });
+    }
+
+    return model;
+}
+
     // To get item by index
     public ItemModel getItem(int index) {
         if (index >= 0 && index < itemList.size()) {
@@ -158,4 +168,57 @@ public class itemController {
         }
         return null;
     }
+    public int binarySearchArtist(ArrayList<String> list, String key) {
+        int low = 0;
+        int high = list.size() - 1;
+
+        while (low <= high) {
+            int middle = (low + high) / 2;
+            int compare = list.get(middle).compareToIgnoreCase(key);
+
+            if (compare == 0) {
+                return middle;          // artist found
+            } else if (compare < 0) {
+                low = middle + 1;       // search right half
+            } else {
+                high = middle - 1;      // search left half
+            }
+        }
+        return -1; // artist not found
+    }
+    public void sortItemsByName(){
+    int size = itemList.size();
+
+    for (int step = 0; step < size - 1; step++){
+        int minIndex = step;
+        for (int i = step + 1; i < size; i++){
+            if (itemList.get(i).getName().compareToIgnoreCase(itemList.get(minIndex).getName()) < 0){
+                minIndex = i;
+            }
+        }
+        ItemModel temp = itemList.get(step);
+        itemList.set(step, itemList.get(minIndex));
+        itemList.set(minIndex, temp);
+    }
 }
+public void sortItemsByPrice(){
+    int size = itemList.size();
+    for (int step = 0; step < size - 1; step++){
+        int minIndex = step;
+        for (int i = step + 1; i < size; i++){
+            int price1 = Integer.parseInt(itemList.get(i).getPrice());
+            int price2 = Integer.parseInt(itemList.get(minIndex).getPrice());
+            if (price1 < price2) {
+                minIndex = i;
+            }
+        }
+        ItemModel temp = itemList.get(step);
+        itemList.set(step, itemList.get(minIndex));
+        itemList.set(minIndex, temp);
+    }
+}
+
+}
+
+
+

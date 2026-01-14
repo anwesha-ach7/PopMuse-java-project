@@ -7,7 +7,7 @@ package model;
 /**
  *
  * @author anwes
- */
+ */ 
 public class CartModel {
   private ItemModel item;
   private double price;

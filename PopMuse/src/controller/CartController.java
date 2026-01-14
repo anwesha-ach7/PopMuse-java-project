@@ -7,8 +7,8 @@ package controller;
 import javax.swing.table.DefaultTableModel;
 import model.CartModel;
 import model.ItemModel;
-
-/**
+ 
+/** 
  *
  * @author anwes
  */
@@ -88,4 +88,27 @@ public class CartController {
     rear--;
     size--;
 }
+public double getTotalPrice() {
+    double total = 0; // store total cart price
+
+    // loop through queue from front to rear
+    for (int i = front; i <= rear; i++) {
+        if (queue[i] != null) {
+            total += queue[i].getTotalPrice(); // price × quantity
+        }
+    }
+
+    return total;
+}
+
+public boolean isCartEmpty() {
+    return size == 0;   // if no items in cart
+}
+public void clearCart() {
+    queue = new CartModel[50]; // reset queue
+    front = 0;
+    rear = -1;
+    size = 0;
+}
+
 }

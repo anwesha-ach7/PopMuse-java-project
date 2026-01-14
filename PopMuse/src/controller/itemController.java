@@ -7,13 +7,14 @@ import java.util.LinkedList;
 import model.ItemModel;
 import javax.swing.table.DefaultTableModel;
 import java.awt.Image;
+import java.io.File;
 import java.util.ArrayList;
 import javax.swing.ImageIcon;
 import javax.swing.JOptionPane;
 /**
  *
  * @author anwes
- */
+ */ 
 public class itemController {
     private LinkedList<ItemModel> itemList = new LinkedList<>();  // Queue for current items
     private LinkedList<ItemModel> deleteHistory = new LinkedList<>();  // Stack for history
@@ -44,7 +45,27 @@ public class itemController {
 
 }
     public boolean addItem(String imagePath, String name, String price, String type, String artist) {
-         if (name.isEmpty() || price.isEmpty() || type.isEmpty() || artist.isEmpty()|| imagePath.isEmpty()) {
+        if (!isFieldFilled(name)||!isFieldFilled(price)||!isFieldFilled(type)||!isFieldFilled(artist)||!isFieldFilled(imagePath)){
+             JOptionPane.showMessageDialog(null,"Fill in all fields.","Input Error",JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+         if (isDuplicateItem(name, type)) {
+             JOptionPane.showMessageDialog(null,"This item already exists in the system.", "Duplicate Item", JOptionPane.WARNING_MESSAGE);
+            return false;
+        }
+        try {
+            Double.parseDouble(price);
+            } catch (NumberFormatException e) {
+                JOptionPane.showMessageDialog(null,"Price must be a numeric value.","Invalid Price",JOptionPane.ERROR_MESSAGE);
+                return false;
+            }
+        if (Double.parseDouble(price) < 0) {
+        JOptionPane.showMessageDialog(null,"Price cannot be negative.","Invalid Price",JOptionPane.ERROR_MESSAGE);
+        return false;
+            }
+        File file = new File(imagePath);
+        if (!file.exists()) {
+            JOptionPane.showMessageDialog(null,"Selected image file does not exist.","Invalid Image Path",JOptionPane.ERROR_MESSAGE);
             return false;
         }
         ItemModel item = new ItemModel(imagePath, name, price, type, artist);
@@ -66,7 +87,21 @@ public class itemController {
         if (index < 0 || index >= itemList.size()) {
             return false;
         }
-        
+        if (!isFieldFilled(name) || !isFieldFilled(price)
+            || !isFieldFilled(type) || !isFieldFilled(artist)) {
+            JOptionPane.showMessageDialog(null,"All fields must be filled before updating.","Input Error",JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+         try {
+            Double.parseDouble(price);
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(null,"Price must be a numeric value.","Invalid Price",JOptionPane.ERROR_MESSAGE);
+            return false;
+        }
+         if (Double.parseDouble(price) < 0) {
+        JOptionPane.showMessageDialog(null,"Price cannot be negative.","Invalid Price",JOptionPane.ERROR_MESSAGE);
+        return false;
+            }
         ItemModel item = itemList.get(index);
         item.setImagePath(imagePath);
         item.setName(name);
@@ -87,7 +122,7 @@ public class itemController {
         
         for (ItemModel i : itemList) {
             ImageIcon icon = null;
-            if (i.getImagePath() != null && !i.getImagePath().isEmpty()) {
+            if (i.getImagePath() != null && isFieldFilled(i.getImagePath())) {
                 ImageIcon raw = new ImageIcon(i.getImagePath());
                 Image img = raw.getImage().getScaledInstance(60, 60, Image.SCALE_SMOOTH);
                 icon = new ImageIcon(img);
@@ -125,7 +160,7 @@ public class itemController {
         ItemModel i = stack[top--];
 
         ImageIcon icon = null;
-        if (i.getImagePath() != null && !i.getImagePath().isEmpty()) {
+        if (i.getImagePath() != null && isFieldFilled(i.getImagePath())) {
             ImageIcon raw = new ImageIcon(i.getImagePath());
             Image img = raw.getImage().getScaledInstance(60, 60, Image.SCALE_SMOOTH);
             icon = new ImageIcon(img);
@@ -169,23 +204,47 @@ public class itemController {
         return null;
     }
     public int binarySearchArtist(ArrayList<String> list, String key) {
-        int low = 0;
-        int high = list.size() - 1;
+    int low = 0;
+    int high = list.size() - 1;
 
-        while (low <= high) {
-            int middle = (low + high) / 2;
-            int compare = list.get(middle).compareToIgnoreCase(key);
+    while (low <= high) {
+        int mid = (low + high) / 2;
+        int cmp = list.get(mid).compareToIgnoreCase(key);
 
-            if (compare == 0) {
-                return middle;          // artist found
-            } else if (compare < 0) {
-                low = middle + 1;       // search right half
-            } else {
-                high = middle - 1;      // search left half
-            }
-        }
-        return -1; // artist not found
+        if (cmp == 0) return mid;
+        else if (cmp < 0) low = mid + 1;
+        else high = mid - 1;
     }
+    return -1;
+}
+    public DefaultTableModel searchItemsByNamePartial(String keyword) {
+    DefaultTableModel model = new DefaultTableModel(
+        new Object[][]{},
+        new String[]{"Item Image", "Item Name", "Item Price", "Item Type", "Artist"}
+    );
+
+    for (ItemModel item : itemList) {   // LINEAR SEARCH
+        if (item.getName().toLowerCase().contains(keyword.toLowerCase())) {
+
+            ImageIcon icon = null;
+            if (item.getImagePath() != null && isFieldFilled(item.getImagePath())) {
+                ImageIcon raw = new ImageIcon(item.getImagePath());
+                Image img = raw.getImage().getScaledInstance(60, 60, Image.SCALE_SMOOTH);
+                icon = new ImageIcon(img);
+            }
+
+            model.addRow(new Object[]{
+                icon,
+                item.getName(),
+                item.getPrice(),
+                item.getType(),
+                item.getArtist()
+            });
+        }
+    }
+    return model;
+}
+
     public void sortItemsByName(){
     int size = itemList.size();
 
@@ -216,6 +275,25 @@ public void sortItemsByPrice(){
         itemList.set(step, itemList.get(minIndex));
         itemList.set(minIndex, temp);
     }
+}
+public boolean isFieldFilled(String text){
+    if (text == null){
+        return false;
+    }
+
+    if (text.length() == 0){
+        return false;
+    }
+    return true;
+}
+private boolean isDuplicateItem(String name, String type) {
+    for (ItemModel item : itemList) {
+        if (item.getName().equalsIgnoreCase(name)
+                && item.getType().equalsIgnoreCase(type)) {
+            return true;
+        }
+    }
+    return false;
 }
 
 }

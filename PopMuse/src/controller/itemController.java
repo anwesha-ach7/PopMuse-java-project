@@ -217,7 +217,7 @@ public class itemController {
     }
     return -1;
 }
-    public DefaultTableModel searchItemsByNamePartial(String keyword) {
+public DefaultTableModel searchItemsByNamePartial(String keyword) {
     DefaultTableModel model = new DefaultTableModel(
         new Object[][]{},
         new String[]{"Item Image", "Item Name", "Item Price", "Item Type", "Artist"}

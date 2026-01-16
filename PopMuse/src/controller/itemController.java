@@ -21,6 +21,7 @@ public class itemController {
     public itemController() {
         prepareInitialItems();
     }
+    //adding all the hardcoded items to the list
     public void prepareInitialItems() {
     itemList.add(new ItemModel("Images/taylor-merch-1.png", "The Eras Tour Hoodie - Beige", "75", "merch", "taylor swift"));
     itemList.add(new ItemModel("Images/taylor-merch-2.png", "Speak Now Tote bag", "35", "merch", "taylor swift"));
@@ -44,6 +45,7 @@ public class itemController {
     itemList.add(new ItemModel("Images/or1.png", "Olivia Rodrigo Album", "50", "music", "olivia rodrigo"));
 
 }
+    //accepting item details from view
     public boolean addItem(String imagePath, String name, String price, String type, String artist) {
         if (!isFieldFilled(name)||!isFieldFilled(price)||!isFieldFilled(type)||!isFieldFilled(artist)||!isFieldFilled(imagePath)){
              JOptionPane.showMessageDialog(null,"Fill in all fields.","Input Error",JOptionPane.ERROR_MESSAGE);
@@ -68,11 +70,11 @@ public class itemController {
             JOptionPane.showMessageDialog(null,"Selected image file does not exist.","Invalid Image Path",JOptionPane.ERROR_MESSAGE);
             return false;
         }
-        ItemModel item = new ItemModel(imagePath, name, price, type, artist);
+        ItemModel item = new ItemModel(imagePath, name, price, type, artist); //Creates a new ItemModel object and stores it
         itemList.add(item);
         return true;
     }
-
+    //deletes item based on selected row
     public ItemModel deleteItemByIndex(int index) {
     if (index < 0 || index >= itemList.size()) {
         return null;
@@ -81,8 +83,7 @@ public class itemController {
     deleteHistory.addLast(removedItem); 
     return removedItem;
 }
-
-    
+    //updates existing item using index from table
     public boolean updateItem(int index,String imagePath, String name, String price, String type, String artist) {
         if (index < 0 || index >= itemList.size()) {
             return false;
@@ -102,7 +103,8 @@ public class itemController {
         JOptionPane.showMessageDialog(null,"Price cannot be negative.","Invalid Price",JOptionPane.ERROR_MESSAGE);
         return false;
             }
-        ItemModel item = itemList.get(index);
+        ItemModel item = itemList.get(index); //retrieve selected item
+        //update each fields using setters
         item.setImagePath(imagePath);
         item.setName(name);
         item.setPrice(price);
@@ -113,13 +115,9 @@ public class itemController {
     
     
     
-    //To Load the table data
+    //To Load the table data (converts itemList into table format)
     public DefaultTableModel loadItemTable() {
-        DefaultTableModel model = new DefaultTableModel(
-            new Object[][] {},
-            new String[] {"Item Image", "Item Name", "Item Price", "Item Type", "Artist"}
-        );
-        
+        DefaultTableModel model = new DefaultTableModel(new Object[][] {},new String[] {"Item Image", "Item Name", "Item Price", "Item Type", "Artist"});  // table structure   
         for (ItemModel i : itemList) {
             ImageIcon icon = null;
             if (i.getImagePath() != null && isFieldFilled(i.getImagePath())) {
@@ -127,23 +125,13 @@ public class itemController {
                 Image img = raw.getImage().getScaledInstance(60, 60, Image.SCALE_SMOOTH);
                 icon = new ImageIcon(img);
             }
-            model.addRow(new Object[]{
-                icon,
-                i.getName(),
-                i.getPrice(),
-                i.getType(),
-                i.getArtist()
-            });
+            model.addRow(new Object[]{icon,i.getName(),i.getPrice(),i.getType(),i.getArtist()}); // adding each item in table row
         }
         return model;
-    }
-    
+    }    
  // To Load the history table
    public DefaultTableModel loadHistoryTableStack() {
-    DefaultTableModel model = new DefaultTableModel(
-        new Object[][] {},
-        new String[] {"Item Name", "Item Price", "Item type", "Artist", "Status"}
-    );
+    DefaultTableModel model = new DefaultTableModel(new Object[][] {},new String[] {"Item Name", "Item Price", "Item type", "Artist", "Status"});
 
     // Simple stack using an array
     int n = deleteHistory.size();
@@ -154,7 +142,6 @@ public class itemController {
     for (int i = 0; i < n; i++) {
         stack[++top] = deleteHistory.get(i);
     }
-
     // Pop items from stack and add to table
     while (top >= 0) {
         ItemModel i = stack[top--];
@@ -166,18 +153,10 @@ public class itemController {
             icon = new ImageIcon(img);
         }
 
-        model.addRow(new Object[]{
-            icon,
-            i.getName(),
-            i.getPrice(),
-            i.getType(),
-            i.getArtist()
-        });
+        model.addRow(new Object[]{icon,i.getName(),i.getPrice(),i.getType(),i.getArtist()});
     }
-
     return model;
 }
-
     // To get item by index
     public ItemModel getItem(int index) {
         if (index >= 0 && index < itemList.size()) {
@@ -286,6 +265,7 @@ public boolean isFieldFilled(String text){
     }
     return true;
 }
+//loop through existing items and prevent duplicate items 
 private boolean isDuplicateItem(String name, String type) {
     for (ItemModel item : itemList) {
         if (item.getName().equalsIgnoreCase(name)

@@ -15,7 +15,7 @@ public class ItemModel {
     private String artist;
     private String imagePath;
 
-
+    //constructor initializes items
     public ItemModel(String imagePath, String name, String price, String type, String artist) {
     this.imagePath = imagePath;
     this.name = name;
@@ -23,8 +23,7 @@ public class ItemModel {
     this.type = type;
     this.artist = artist;
 }
-
-
+// Getter Setter encapsulation
     public String getName() {
         return name; 
     }
@@ -61,7 +60,7 @@ public class ItemModel {
     public void setArtist(String artist) {
         this.artist = artist;
     }
-
+// for cart
     public ItemModel(String name, String price) {
         this.name = name;
         this.price = price;

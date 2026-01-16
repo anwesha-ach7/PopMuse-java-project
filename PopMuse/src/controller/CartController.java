@@ -13,7 +13,6 @@ import model.ItemModel;
  * @author anwes
  */
 public class CartController {
-
     private CartModel[] queue;
     private int front;
     private int rear;
@@ -25,10 +24,10 @@ public class CartController {
         rear = -1;
         size = 0;
     }
-
     // ENQUEUE (Add to Cart)
     public void enqueue(ItemModel item) {
         //if item already exists: increase quantity
+      try{
         for (int i = front; i <= rear; i++) {
             if (queue[i] != null &&
                 queue[i].getItem().getName().equals(item.getName())) {
@@ -36,7 +35,6 @@ public class CartController {
                 return;
             }
         }
-
         // Add new item
         if (rear < queue.length - 1) {
             rear++;
@@ -46,8 +44,12 @@ public class CartController {
             );
             size++;
         }
+      }
+      catch (NumberFormatException e) {
+        System.out.println("Invalid price format.");
+          
+      }
     }
-
     // DEQUEUE
     public void dequeue() {
         if (size == 0) return;
@@ -56,10 +58,8 @@ public class CartController {
         front++;
         size--;
     }
-
     // Send data to JTable
     public DefaultTableModel getCartTableModel() {
-
         String[] cols = {"Item", "Price", "Quantity", "Total"};
         DefaultTableModel model = new DefaultTableModel(cols, 0);
 
@@ -97,10 +97,8 @@ public double getTotalPrice() {
             total += queue[i].getTotalPrice(); // price × quantity
         }
     }
-
     return total;
 }
-
 public boolean isCartEmpty() {
     return size == 0;   // if no items in cart
 }

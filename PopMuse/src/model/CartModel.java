@@ -9,6 +9,7 @@ package model;
  * @author anwes
  */ 
 public class CartModel {
+  //Stores item added to car
   private ItemModel item;
   private double price;
   private int quantity;
@@ -18,7 +19,7 @@ public CartModel(ItemModel item, double price) {
         this.price = price;
         this.quantity = 1;
 }
-
+//used by CartController from the ItemModel
 public ItemModel getItem() {
         return item;
     }
